@@ -1,19 +1,25 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(EnemiesPool), typeof(SpawnPoint))]
+
 public class Spawner : MonoBehaviour
 {
-
-    [SerializeField] private List<SpawnPoint> _points;
-    [SerializeField] private EnemiesPool _pool;
     [SerializeField] private float _spawnDelay = 2f;
 
+    private EnemiesPool _pool;
+    private SpawnPoint _point;
     private WaitForSeconds _wait;
+
     private bool _spawning;
 
     private void Awake()
     {
+        _pool = GetComponent<EnemiesPool>();
+        _point = GetComponent<SpawnPoint>();
+
         _wait = new WaitForSeconds(_spawnDelay);
     }
 
@@ -26,35 +32,21 @@ public class Spawner : MonoBehaviour
 
     private void StartSpawn()
     {
-        if (_pool != null && _points != null && _spawning == true)
-        {
+        if (_pool != null && _point != null && _spawning == true)
             StartCoroutine(Spawn());
-        }
-
     }
 
     private IEnumerator Spawn()
     {
         while (_spawning)
         {
-            int randomPoint = Random.Range(0, _points.Count);
-
             Enemy newEnemy = _pool.Get();
+            Target target = _point.GetTarget();
 
-            newEnemy.transform.position = _points[randomPoint].transform.position;
-            newEnemy.transform.rotation = AssignDirection();
+            newEnemy.GetTarget(target);
+            newEnemy.transform.position = _point.transform.position;
 
-            newEnemy.SetDirection(newEnemy.transform.forward);
             yield return _wait;
         }
-    }
-
-    private Quaternion AssignDirection()
-    {
-        float angle = Random.Range(0, 361);
-
-        Quaternion rotation = Quaternion.Euler(0, angle, 0);
-
-        return rotation.normalized;
     }
 }

@@ -2,12 +2,15 @@ using System;
 using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
+
 public class Enemy : MonoBehaviour
 {
-    [SerializeField] private float _moveSpeed = 2f;
-    [SerializeField] private float _lifetime = 20f;
+    [SerializeField] private float _moveSpeed = 70f;
+    [SerializeField] private float _lifetime = 10f;
 
-    private Vector3 _direction;
+    private Rigidbody _rigidbody;
+    private Target _target;
 
     private Coroutine _lifetimeCoroutine;
     private WaitForSeconds _wait;
@@ -16,7 +19,10 @@ public class Enemy : MonoBehaviour
 
     private void Awake()
     {
-       _wait = new WaitForSeconds(_lifetime);
+        _rigidbody = GetComponent<Rigidbody>();
+        _wait = new WaitForSeconds(_lifetime);
+
+        _rigidbody.useGravity = false;
     }
 
     private void OnEnable()
@@ -33,9 +39,15 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         Move();
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.GetComponent<Target>())
+            ReturnToPoolRequested?.Invoke(this);
     }
 
     private IEnumerator Disappear()
@@ -46,11 +58,20 @@ public class Enemy : MonoBehaviour
 
     private void Move()
     {
-        transform.position += _direction * _moveSpeed * Time.deltaTime;
+        if (_target != null)
+        {
+            transform.LookAt(_target.transform.position);
+
+            Vector3 direction = (_target.transform.position - transform.position).normalized;
+            _rigidbody.MovePosition(transform.position + direction * _moveSpeed * Time.deltaTime);
+        }
     }
 
-    public void SetDirection(Vector3 direction)
+    public void GetTarget(Target target)
     {
-        _direction = direction;
+        if (target != null)
+            _target = target;
+        else
+            transform.rotation = Quaternion.identity;
     }
 }

@@ -6,7 +6,7 @@ public class EnemiesPool : MonoBehaviour
     [SerializeField] private Enemy _enemyPrefab;
     [SerializeField] private int _maxSize = 20;
     
-    private IObjectPool<Enemy> _pool;
+    private ObjectPool<Enemy> _pool;
 
     private int _defaultCapacity;
 
@@ -31,7 +31,9 @@ public class EnemiesPool : MonoBehaviour
     {
         Enemy enemy = Instantiate(_enemyPrefab);
         enemy.gameObject.SetActive( false );
+
         enemy.ReturnToPoolRequested += _pool.Release;
+
         return enemy;
     }
 
