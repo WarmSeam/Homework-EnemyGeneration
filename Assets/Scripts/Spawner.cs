@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Spawner : MonoBehaviour
 {
+
+    [SerializeField] private List<SpawnPoint> _points;
     [SerializeField] private EnemiesPool _pool;
     [SerializeField] private float _spawnDelay = 2f;
 
@@ -24,7 +26,7 @@ public class Spawner : MonoBehaviour
 
     private void StartSpawn()
     {
-        if (_pool != null && _spawning == true)
+        if (_pool != null && _points != null && _spawning == true)
         {
             StartCoroutine(Spawn());
         }
@@ -35,9 +37,11 @@ public class Spawner : MonoBehaviour
     {
         while (_spawning)
         {
+            int randomPoint = Random.Range(0, _points.Count);
+
             Enemy newEnemy = _pool.Get();
 
-            newEnemy.transform.position = transform.position;
+            newEnemy.transform.position = _points[randomPoint].transform.position;
             newEnemy.transform.rotation = AssignDirection();
 
             newEnemy.SetDirection(newEnemy.transform.forward);
